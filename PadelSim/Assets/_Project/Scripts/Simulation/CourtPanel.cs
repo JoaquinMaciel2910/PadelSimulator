@@ -7,12 +7,19 @@ namespace PadelSim.Simulation
     /// </summary>
     public sealed class CourtPanel
     {
-        private readonly Vector3 _center;
-        private readonly Vector3 _normal;
         private readonly Vector3 _widthAxis;
-        private readonly Vector3 _heightAxis;
-        private readonly float _halfWidth;
-        private readonly float _halfHeight;
+
+        public Vector3 Center { get; }
+
+        /// <summary>Dirección perpendicular al panel. En la cancha apunta hacia adentro.</summary>
+        public Vector3 Normal { get; }
+
+        /// <summary>Dirección en la que se mide el alto.</summary>
+        public Vector3 HeightAxis { get; }
+
+        public float Width { get; }
+
+        public float Height { get; }
 
         public SurfaceParameters Surface { get; }
 
@@ -25,12 +32,12 @@ namespace PadelSim.Simulation
         public CourtPanel(
             Vector3 center, Vector3 normal, Vector3 heightAxis, float width, float height, SurfaceParameters surface)
         {
-            _center = center;
-            _normal = normal.normalized;
-            _heightAxis = heightAxis.normalized;
-            _widthAxis = Vector3.Cross(_heightAxis, _normal);
-            _halfWidth = width / 2f;
-            _halfHeight = height / 2f;
+            Center = center;
+            Normal = normal.normalized;
+            HeightAxis = heightAxis.normalized;
+            _widthAxis = Vector3.Cross(HeightAxis, Normal);
+            Width = width;
+            Height = height;
             Surface = surface;
         }
 
@@ -46,11 +53,11 @@ namespace PadelSim.Simulation
             contact = default;
 
             // La normal del choque apunta hacia la cara de la que viene la pelota.
-            float signedDistance = Vector3.Dot(from - _center, _normal);
-            Vector3 facingNormal = signedDistance >= 0f ? _normal : -_normal;
+            float signedDistance = Vector3.Dot(from - Center, Normal);
+            Vector3 facingNormal = signedDistance >= 0f ? Normal : -Normal;
 
             float startDistance = Mathf.Abs(signedDistance);
-            float endDistance = Vector3.Dot(to - _center, facingNormal);
+            float endDistance = Vector3.Dot(to - Center, facingNormal);
 
             bool isMovingAway = endDistance >= startDistance;
             bool staysClear = endDistance >= ballRadius;
@@ -59,11 +66,11 @@ namespace PadelSim.Simulation
 
             // Fracción del recorrido en la que la distancia al panel es igual al radio.
             float fraction = Mathf.Clamp01((startDistance - ballRadius) / (startDistance - endDistance));
-            Vector3 offset = Vector3.Lerp(from, to, fraction) - _center;
+            Vector3 offset = Vector3.Lerp(from, to, fraction) - Center;
 
             // Simplificación: el borde es un corte recto y se compara con el centro de la pelota.
-            bool isInside = Mathf.Abs(Vector3.Dot(offset, _widthAxis)) <= _halfWidth
-                && Mathf.Abs(Vector3.Dot(offset, _heightAxis)) <= _halfHeight;
+            bool isInside = Mathf.Abs(Vector3.Dot(offset, _widthAxis)) <= Width / 2f
+                && Mathf.Abs(Vector3.Dot(offset, HeightAxis)) <= Height / 2f;
             if (!isInside)
                 return false;
 
@@ -74,7 +81,7 @@ namespace PadelSim.Simulation
         /// <summary>Apoya el centro de la pelota a un radio de distancia, del lado que indica la normal.</summary>
         public Vector3 PlaceOnSurface(Vector3 position, Vector3 facingNormal, float ballRadius)
         {
-            float distance = Vector3.Dot(position - _center, facingNormal);
+            float distance = Vector3.Dot(position - Center, facingNormal);
 
             return position + (ballRadius - distance) * facingNormal;
         }
