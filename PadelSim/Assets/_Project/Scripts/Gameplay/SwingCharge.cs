@@ -36,7 +36,7 @@ namespace PadelSim.Gameplay
             return Mathf.Clamp01(Time / swing.FullChargeTime);
         }
 
-        /// <summary>Cuánto se pasó de la carga completa, de 0 a 1. En el paso 5d se convertirá en imprecisión.</summary>
+        /// <summary>Cuánto se pasó de la carga completa, de 0 a 1. Empeora la precisión.</summary>
         public float GetOvercharge(SwingParameters swing)
         {
             return Mathf.Clamp01((Time - swing.FullChargeTime) / swing.FullOverchargeTime);
