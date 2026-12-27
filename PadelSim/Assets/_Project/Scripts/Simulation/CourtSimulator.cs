@@ -76,7 +76,14 @@ namespace PadelSim.Simulation
 
         private static BallState Bounce(BallState state, BallParameters ball, PanelContact contact)
         {
-            BallState bounced = BallBounce.Bounce(state, ball, contact.Normal, contact.Panel.Surface);
+            SurfaceParameters surface = contact.Panel.Surface;
+            Vector3 bounceNormal = contact.Panel.GetBounceNormal(state.Position, contact.Normal);
+            BallState bounced = BallBounce.Bounce(state, ball, bounceNormal, surface);
+
+            // En un golpe rasante contra una superficie irregular, la pelota puede seguir yendo hacia el panel.
+            if (Vector3.Dot(bounced.Velocity, contact.Normal) < 0f)
+                bounced = BallBounce.Bounce(bounced, ball, contact.Normal, surface);
+
             Vector3 position = contact.Panel.PlaceOnSurface(state.Position, contact.Normal, ball.Radius);
 
             return new BallState(position, bounced.Velocity, bounced.AngularVelocity);

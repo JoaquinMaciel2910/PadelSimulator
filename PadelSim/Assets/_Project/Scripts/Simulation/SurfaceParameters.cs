@@ -25,6 +25,11 @@ namespace PadelSim.Simulation
         /// </summary>
         public static readonly SurfaceParameters Net = new SurfaceParameters(restitution: 0.1f, friction: 0.3f);
 
+        /// <summary>
+        /// Reja. Devuelve la pelota más apagada que el cristal. Los dos valores son provisorios: falta calibrarlos.
+        /// </summary>
+        public static readonly SurfaceParameters Fence = new SurfaceParameters(restitution: 0.5f, friction: 0.4f);
+
         /// <summary>Fracción de la velocidad normal que conserva la pelota, entre 0 y 1.</summary>
         public float Restitution { get; }
 

@@ -7,12 +7,13 @@ namespace PadelSim.Simulation
     /// </summary>
     public class CourtPanel
     {
-        private readonly Vector3 _widthAxis;
-
         public Vector3 Center { get; }
 
         /// <summary>Dirección perpendicular al panel. En la cancha apunta hacia adentro.</summary>
         public Vector3 Normal { get; }
+
+        /// <summary>Dirección en la que se mide el ancho.</summary>
+        public Vector3 WidthAxis { get; }
 
         /// <summary>Dirección en la que se mide el alto.</summary>
         public Vector3 HeightAxis { get; }
@@ -35,7 +36,7 @@ namespace PadelSim.Simulation
             Center = center;
             Normal = normal.normalized;
             HeightAxis = heightAxis.normalized;
-            _widthAxis = Vector3.Cross(HeightAxis, Normal);
+            WidthAxis = Vector3.Cross(HeightAxis, Normal);
             Width = width;
             Height = height;
             Surface = surface;
@@ -81,8 +82,18 @@ namespace PadelSim.Simulation
         {
             Vector3 offset = point - Center;
 
-            return Mathf.Abs(Vector3.Dot(offset, _widthAxis)) <= Width / 2f
+            return Mathf.Abs(Vector3.Dot(offset, WidthAxis)) <= Width / 2f
                 && Mathf.Abs(Vector3.Dot(offset, HeightAxis)) <= Height / 2f;
+        }
+
+        /// <summary>
+        /// Normal que se usa para el rebote en un punto. En una superficie lisa es la misma en todos lados.
+        /// </summary>
+        /// <param name="point">Centro de la pelota al chocar.</param>
+        /// <param name="facingNormal">Normal del panel, hacia el lado de la pelota.</param>
+        public virtual Vector3 GetBounceNormal(Vector3 point, Vector3 facingNormal)
+        {
+            return facingNormal;
         }
 
         /// <summary>Apoya el centro de la pelota a un radio de distancia, del lado que indica la normal.</summary>

@@ -18,6 +18,7 @@ namespace PadelSim.Presentation
         [SerializeField] private Material _glassMaterial;
         [SerializeField] private Material _lineMaterial;
         [SerializeField] private Material _netMaterial;
+        [SerializeField] private Material _fenceMaterial;
 
         private void Awake()
         {
@@ -34,14 +35,17 @@ namespace PadelSim.Presentation
 
         private void CreatePanel(CourtPanel panel)
         {
-            bool isGlass = panel.Surface == SurfaceParameters.Glass;
-
             // Se dibuja del lado de afuera, para que la cara interior coincida con la superficie de choque.
             Vector3 position = panel.Center - panel.Normal * (PanelThickness / 2f);
             var rotation = Quaternion.LookRotation(panel.Normal, panel.HeightAxis);
             var size = new Vector3(panel.Width, panel.Height, PanelThickness);
 
-            CreateBox(isGlass ? "Glass" : "Floor", position, rotation, size, isGlass ? _glassMaterial : _floorMaterial);
+            if (panel is CourtFence)
+                CreateBox("Fence", position, rotation, size, _fenceMaterial);
+            else if (panel.Surface == SurfaceParameters.Glass)
+                CreateBox("Glass", position, rotation, size, _glassMaterial);
+            else
+                CreateBox("Floor", position, rotation, size, _floorMaterial);
         }
 
         // La red se arma con tramos angostos, cada uno con su altura, y una banda blanca arriba.
