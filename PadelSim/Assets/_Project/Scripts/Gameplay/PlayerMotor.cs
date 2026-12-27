@@ -14,10 +14,12 @@ namespace PadelSim.Gameplay
         /// <param name="player">Capacidades físicas del jugador.</param>
         /// <param name="side">Mitad de la cancha que ocupa.</param>
         /// <param name="deltaTime">Duración del paso, en segundos.</param>
+        /// <param name="speedFactor">Fracción de la velocidad máxima disponible: baja mientras carga un golpe.</param>
         public static PlayerState Step(
-            PlayerState state, PlayerIntent intent, PlayerParameters player, CourtSide side, float deltaTime)
+            PlayerState state, PlayerIntent intent, PlayerParameters player, CourtSide side, float deltaTime,
+            float speedFactor = 1f)
         {
-            var targetVelocity = new Vector3(intent.Move.x, 0f, intent.Move.y) * player.MaxSpeed;
+            var targetVelocity = new Vector3(intent.Move.x, 0f, intent.Move.y) * (player.MaxSpeed * speedFactor);
 
             // Se acerca a la velocidad deseada de a poco: esa demora es la inercia.
             bool isStopping = intent.Move == Vector2.zero;

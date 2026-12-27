@@ -705,12 +705,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: PadelSim.Presentation::PadelSim.Presentation.PlayerView
   _input: {fileID: 1135627592}
+  _ball: {fileID: 585178162}
   _side: 0
   _parameters:
     _maxSpeed: 5
     _acceleration: 14
     _deceleration: 20
     _radius: 0.35
+  _swing:
+    _fullChargeTime: 1
+    _fullOverchargeTime: 1
+    _chargingSpeedFactor: 0.9
+    _reach: 1.2
+    _maxHitHeight: 2.8
+    _softSpeed: 11
+    _softAngle: 32
+    _hardSpeed: 26
+    _hardAngle: 4
 --- !u!114 &1135627592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -724,6 +735,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: PadelSim.Presentation::PadelSim.Presentation.HumanInput
   _moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _swingAction: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!136 &1135627593
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -819,6 +831,51 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1296058904
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1296058906}
+  - component: {fileID: 1296058905}
+  m_Layer: 0
+  m_Name: Hud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1296058905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296058904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ace2098e1cd0eb64d800e370b784de1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PadelSim.Presentation::PadelSim.Presentation.SwingHud
+  _player: {fileID: 1135627591}
+--- !u!4 &1296058906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296058904}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2065018340
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,6 +912,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6b57b56007a31d34e876b70698171c1f, type: 2}
   - {fileID: 11400000, guid: fbd80b29930732c4887b40950b700652, type: 2}
   - {fileID: 11400000, guid: a844d8703875dd447b017087d2b63f49, type: 2}
+  - {fileID: 11400000, guid: f21aadb6e2c2c20499da3b6704982a56, type: 2}
   _tuning: {fileID: 11400000, guid: 9571dbe8fd1c0c24aa106fdb7d6a0ab0, type: 2}
 --- !u!4 &2065018342
 Transform:
@@ -881,3 +939,4 @@ SceneRoots:
   - {fileID: 801817337}
   - {fileID: 2065018342}
   - {fileID: 1135627596}
+  - {fileID: 1296058906}

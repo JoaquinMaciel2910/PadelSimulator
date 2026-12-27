@@ -29,6 +29,10 @@ namespace PadelSim.Presentation
         private BallState _currentState;
         private bool _isLaunched;
 
+        public BallState State => _currentState;
+
+        public bool IsInPlay => _isLaunched;
+
         private void Start()
         {
             if (_launchOnStart)
@@ -43,6 +47,12 @@ namespace PadelSim.Presentation
         {
             Launch(
                 shot.StartPosition, shot.LaunchVelocity, shot.SpinRpm, tuning.CreateBall(), tuning.CreatePanels());
+        }
+
+        /// <summary>Cambia la velocidad y el giro de la pelota en vuelo, desde donde está.</summary>
+        public void Strike(Vector3 velocity, Vector3 spinRpm)
+        {
+            _currentState = new BallState(_currentState.Position, velocity, spinRpm * RpmToRadiansPerSecond);
         }
 
         private void Launch(

@@ -4,23 +4,34 @@ using UnityEngine;
 namespace PadelSim.Presentation
 {
     /// <summary>
-    /// Muestra un jugador en la escena. El movimiento lo calcula PlayerMotor.
+    /// Muestra un jugador en la escena. El movimiento lo calcula PlayerMotor y el golpe, Swing.
     /// </summary>
     public class PlayerView : MonoBehaviour
     {
         [SerializeField] private HumanInput _input;
+        [SerializeField] private BallView _ball;
         [SerializeField] private CourtSide _side = CourtSide.Near;
         [SerializeField] private PlayerParameters _parameters = new PlayerParameters();
+        [SerializeField] private SwingParameters _swing = new SwingParameters();
 
         private PlayerState _previousState;
         private PlayerState _currentState;
+        private SwingCharge _charge;
         private float _centerHeight;
+
+        /// <summary>Fuerza cargada hasta ahora, de 0 a 1.</summary>
+        public float Strength => _charge.GetStrength(_swing);
+
+        /// <summary>Cuánto se pasó de la carga completa, de 0 a 1.</summary>
+        public float Overcharge => _charge.GetOvercharge(_swing);
+
+        public SwingResult LastResult { get; private set; }
 
         private void Start()
         {
-            if (_input == null)
+            if (_input == null || _ball == null)
             {
-                Debug.LogError("PlayerView necesita un HumanInput.", this);
+                Debug.LogError("PlayerView necesita un HumanInput y una pelota.", this);
                 enabled = false;
                 return;
             }
@@ -34,9 +45,27 @@ namespace PadelSim.Presentation
 
         private void FixedUpdate()
         {
+            PlayerIntent intent = _input.ReadIntent();
+            float speedFactor = intent.IsCharging ? _swing.ChargingSpeedFactor : 1f;
+
             _previousState = _currentState;
             _currentState = PlayerMotor.Step(
-                _currentState, _input.ReadIntent(), _parameters, _side, Time.fixedDeltaTime);
+                _currentState, intent, _parameters, _side, Time.fixedDeltaTime, speedFactor);
+
+            float strength = Strength;
+            _charge = _charge.Step(intent.IsCharging, Time.fixedDeltaTime, out bool wasReleased);
+            if (wasReleased)
+                ReleaseSwing(strength);
+        }
+
+        private void ReleaseSwing(float strength)
+        {
+            if (!_ball.IsInPlay)
+                return;
+
+            LastResult = Swing.Evaluate(_currentState.Position, _ball.State, _swing);
+            if (LastResult == SwingResult.Hit)
+                _ball.Strike(Swing.GetShotVelocity(strength, _side, _swing), Vector3.zero);
         }
 
         private void Update()

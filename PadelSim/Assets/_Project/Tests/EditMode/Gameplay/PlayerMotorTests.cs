@@ -73,6 +73,19 @@ namespace PadelSim.Gameplay.Tests
             Assert.That(state.Position.x, Is.GreaterThan(0.5f));
         }
 
+        [Test]
+        public void Step_WithSpeedFactor_LimitsMaxSpeed()
+        {
+            PlayerState state = Standing;
+            for (int i = 0; i < 50; i++)
+            {
+                state = PlayerMotor.Step(
+                    state, new PlayerIntent(Vector2.right), Player, CourtSide.Near, DeltaTime, speedFactor: 0.5f);
+            }
+
+            Assert.That(state.Velocity.magnitude, Is.EqualTo(Player.MaxSpeed * 0.5f).Within(Tolerance));
+        }
+
         private static PlayerState Move(PlayerState state, Vector2 direction, CourtSide side, float duration)
         {
             int stepCount = Mathf.RoundToInt(duration / DeltaTime);

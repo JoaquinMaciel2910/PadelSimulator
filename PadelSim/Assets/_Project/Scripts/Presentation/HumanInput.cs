@@ -12,21 +12,28 @@ namespace PadelSim.Presentation
         [SerializeField, Tooltip("Acción Player/Move de InputSystem_Actions.")]
         private InputActionReference _moveAction;
 
+        [SerializeField, Tooltip("Acción Player/Attack de InputSystem_Actions.")]
+        private InputActionReference _swingAction;
+
         private void OnEnable()
         {
-            if (_moveAction == null)
+            if (_moveAction == null || _swingAction == null)
             {
-                Debug.LogError("HumanInput necesita la acción de movimiento.", this);
+                Debug.LogError("HumanInput necesita las acciones de movimiento y de golpe.", this);
                 enabled = false;
                 return;
             }
 
             _moveAction.action.Enable();
+            _swingAction.action.Enable();
         }
 
         public PlayerIntent ReadIntent()
         {
-            return enabled ? new PlayerIntent(_moveAction.action.ReadValue<Vector2>()) : default;
+            if (!enabled)
+                return default;
+
+            return new PlayerIntent(_moveAction.action.ReadValue<Vector2>(), _swingAction.action.IsPressed());
         }
     }
 }
