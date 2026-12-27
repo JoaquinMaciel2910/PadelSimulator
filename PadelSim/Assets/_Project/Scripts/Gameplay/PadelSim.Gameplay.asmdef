@@ -1,0 +1,16 @@
+{
+    "name": "PadelSim.Gameplay",
+    "rootNamespace": "PadelSim.Gameplay",
+    "references": [
+        "PadelSim.Simulation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

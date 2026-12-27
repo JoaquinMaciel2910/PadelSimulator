@@ -3,6 +3,7 @@
     "rootNamespace": "PadelSim.Presentation",
     "references": [
         "PadelSim.Simulation",
+        "PadelSim.Gameplay",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],
