@@ -1,0 +1,30 @@
+# Unity: carpetas que se regeneran
+/PadelSim/[Ll]ibrary/
+/PadelSim/[Tt]emp/
+/PadelSim/[Oo]bj/
+/PadelSim/[Ll]ogs/
+/PadelSim/[Uu]ser[Ss]ettings/
+/PadelSim/[Mm]emoryCaptures/
+/PadelSim/[Rr]ecordings/
+
+# Juego compilado
+/PadelSim/[Bb]uild/
+/PadelSim/[Bb]uilds/
+
+# Archivos de proyecto que genera Unity para el editor de código
+/PadelSim/*.csproj
+/PadelSim/*.sln
+/PadelSim/*.slnx
+/PadelSim/.vs/
+
+# Configuración personal y secretos
+Claude.md
+CLAUDE.md
+.claude/settings.local.json
+.env
+.env.*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
