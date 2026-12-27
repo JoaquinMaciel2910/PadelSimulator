@@ -14,8 +14,8 @@ namespace PadelSim.Simulation
         // Cuánto se inclina la normal, como máximo, en cada eje: 0,2 son unos 11 grados. Falta calibrarlo.
         private const float MaxTilt = 0.2f;
 
-        public CourtFence(Vector3 center, Vector3 normal, float width, float height)
-            : base(center, normal, Vector3.up, width, height, SurfaceParameters.Fence)
+        public CourtFence(Vector3 center, Vector3 normal, float width, float height, SurfaceParameters surface)
+            : base(center, normal, Vector3.up, width, height, surface)
         {
         }
 

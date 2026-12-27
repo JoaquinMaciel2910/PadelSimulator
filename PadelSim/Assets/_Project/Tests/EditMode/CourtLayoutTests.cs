@@ -35,5 +35,24 @@ namespace PadelSim.Simulation.Tests
             bool hasBounced = Vector3.Dot(state.Velocity, direction) < 0f;
             Assert.That(hasBounced, Is.EqualTo(shouldBounce));
         }
+
+        [Test]
+        public void CreatePanels_WithLivelierGround_BouncesHigher()
+        {
+            Assert.That(ReboundSpeed(groundRestitution: 0.8f), Is.GreaterThan(ReboundSpeed(groundRestitution: 0.5f)));
+        }
+
+        private static float ReboundSpeed(float groundRestitution)
+        {
+            var ground = new SurfaceParameters(groundRestitution, friction: 0.6f);
+            var surfaces = new CourtSurfaces(
+                ground, SurfaceParameters.Glass, SurfaceParameters.Net, SurfaceParameters.Fence);
+            var state = new BallState(new Vector3(0f, 0.05f, 5f), Vector3.down * 8f, Vector3.zero);
+
+            state = CourtSimulator.Step(
+                state, BallParameters.Standard, CourtLayout.CreatePanels(surfaces), deltaTime: 1f / 200f);
+
+            return state.Velocity.y;
+        }
     }
 }

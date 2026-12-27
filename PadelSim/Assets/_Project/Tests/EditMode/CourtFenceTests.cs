@@ -10,7 +10,8 @@ namespace PadelSim.Simulation.Tests
 
         private static readonly Vector3 PanelCenter = new Vector3(0f, 1.5f, PanelZ);
 
-        private static readonly CourtPanel Fence = new CourtFence(PanelCenter, Vector3.back, width: 10f, height: 3f);
+        private static readonly CourtPanel Fence = new CourtFence(
+            PanelCenter, Vector3.back, width: 10f, height: 3f, SurfaceParameters.Fence);
 
         private static readonly CourtPanel Glass = new CourtPanel(
             PanelCenter, Vector3.back, Vector3.up, width: 10f, height: 3f, SurfaceParameters.Glass);

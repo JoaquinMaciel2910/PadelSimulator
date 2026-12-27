@@ -2,7 +2,8 @@
     "name": "PadelSim.Presentation",
     "rootNamespace": "PadelSim.Presentation",
     "references": [
-        "PadelSim.Simulation"
+        "PadelSim.Simulation",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

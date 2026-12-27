@@ -8,10 +8,10 @@ namespace PadelSim.Simulation
     /// </summary>
     public sealed class CourtNet : CourtPanel
     {
-        public CourtNet()
+        public CourtNet(SurfaceParameters surface)
             : base(
                 new Vector3(0f, CourtDimensions.NetEndHeight / 2f, 0f), Vector3.forward, Vector3.up,
-                CourtDimensions.Width, CourtDimensions.NetEndHeight, SurfaceParameters.Net)
+                CourtDimensions.Width, CourtDimensions.NetEndHeight, surface)
         {
         }
 
