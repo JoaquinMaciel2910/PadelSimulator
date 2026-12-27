@@ -1,19 +1,12 @@
-using System;
 using UnityEngine;
 
 namespace PadelSim.Simulation
 {
     /// <summary>
-    /// Resuelve el rebote de la pelota contra superficies planas. Todavía no considera fricción ni giro.
+    /// Resuelve el rebote de la pelota contra superficies planas, con restitución, fricción y giro.
     /// </summary>
     public static class BallBounce
     {
-        /// <summary>
-        /// Restitución contra el piso. Ajustada para que, con la resistencia del aire incluida,
-        /// una caída de 2,54 m suba cerca de 1,40 m, el punto medio de la norma FIP.
-        /// </summary>
-        public const float GroundRestitution = 0.77f;
-
         /// <summary>
         /// Si la pelota toca el plano, la apoya sobre la superficie y la hace rebotar.
         /// Si no lo toca, devuelve el mismo estado.
@@ -22,9 +15,9 @@ namespace PadelSim.Simulation
         /// <param name="ball">Propiedades físicas de la pelota.</param>
         /// <param name="pointOnPlane">Un punto cualquiera de la superficie.</param>
         /// <param name="normal">Dirección perpendicular a la superficie, de largo 1, hacia el lado de la pelota.</param>
-        /// <param name="restitution">Fracción de la velocidad normal que conserva, entre 0 y 1.</param>
+        /// <param name="surface">Propiedades de la superficie.</param>
         public static BallState AgainstPlane(
-            BallState state, BallParameters ball, Vector3 pointOnPlane, Vector3 normal, float restitution)
+            BallState state, BallParameters ball, Vector3 pointOnPlane, Vector3 normal, SurfaceParameters surface)
         {
             float distance = Vector3.Dot(state.Position - pointOnPlane, normal);
             float penetration = ball.Radius - distance;
@@ -33,9 +26,20 @@ namespace PadelSim.Simulation
                 return state;
 
             Vector3 position = state.Position + penetration * normal;
-            Vector3 velocity = Reflect(state.Velocity, normal, restitution);
+            Vector3 reflectedVelocity = Reflect(state.Velocity, normal, surface.Restitution);
 
-            return new BallState(position, velocity, state.AngularVelocity);
+            // Impulso = masa · cambio de velocidad. Cuanto más fuerte es el choque, más puede agarrar la superficie.
+            float normalImpulse = ball.Mass * Vector3.Dot(reflectedVelocity - state.Velocity, normal);
+            Vector3 centerToContact = -ball.Radius * normal;
+            Vector3 frictionImpulse =
+                FrictionImpulse(state, ball, normal, centerToContact, surface.Friction * normalImpulse);
+
+            // El mismo impulso cambia el avance y, como actúa en el borde de la pelota, también el giro.
+            Vector3 velocity = reflectedVelocity + frictionImpulse / ball.Mass;
+            Vector3 angularVelocity =
+                state.AngularVelocity + Vector3.Cross(centerToContact, frictionImpulse) / ball.MomentOfInertia;
+
+            return new BallState(position, velocity, angularVelocity);
         }
 
         /// <summary>
@@ -44,9 +48,6 @@ namespace PadelSim.Simulation
         /// </summary>
         public static Vector3 Reflect(Vector3 velocity, Vector3 normal, float restitution)
         {
-            if (restitution < 0f || restitution > 1f)
-                throw new ArgumentOutOfRangeException(nameof(restitution), "Debe estar entre 0 y 1.");
-
             float normalSpeed = Vector3.Dot(velocity, normal);
 
             // Positiva: la pelota ya se está alejando de la superficie.
@@ -57,6 +58,22 @@ namespace PadelSim.Simulation
             Vector3 tangentVelocity = velocity - normalVelocity;
 
             return tangentVelocity - restitution * normalVelocity;
+        }
+
+        // Empuja en contra del deslizamiento del punto de contacto, sin superar lo que la superficie puede agarrar.
+        private static Vector3 FrictionImpulse(
+            BallState state, BallParameters ball, Vector3 normal, Vector3 centerToContact, float maxImpulse)
+        {
+            // Velocidad del punto de contacto: la del avance más la que le suma el giro.
+            Vector3 contactVelocity = state.Velocity + Vector3.Cross(state.AngularVelocity, centerToContact);
+            Vector3 slipVelocity = Vector3.ProjectOnPlane(contactVelocity, normal);
+
+            // Impulso justo para que el punto de contacto deje de deslizar: la pelota "agarra".
+            float inverseEffectiveMass = 1f / ball.Mass + ball.Radius * ball.Radius / ball.MomentOfInertia;
+            float gripImpulse = slipVelocity.magnitude / inverseEffectiveMass;
+
+            // Si hace falta más de lo que la superficie puede dar, la pelota "patina".
+            return -Mathf.Min(gripImpulse, maxImpulse) * slipVelocity.normalized;
         }
     }
 }

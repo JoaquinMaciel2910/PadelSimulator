@@ -1,0 +1,35 @@
+using System;
+
+namespace PadelSim.Simulation
+{
+    /// <summary>
+    /// Propiedades de una superficie contra la que rebota la pelota.
+    /// </summary>
+    public sealed class SurfaceParameters
+    {
+        /// <summary>
+        /// Piso de la cancha. La restitución está ajustada para que, con la resistencia del aire incluida,
+        /// una caída de 2,54 m suba cerca de 1,40 m, el punto medio de la norma FIP.
+        /// La fricción es provisoria: falta calibrarla.
+        /// </summary>
+        public static readonly SurfaceParameters Ground = new SurfaceParameters(restitution: 0.77f, friction: 0.6f);
+
+        /// <summary>Fracción de la velocidad normal que conserva la pelota, entre 0 y 1.</summary>
+        public float Restitution { get; }
+
+        /// <summary>Coeficiente de fricción (μ), sin unidad. Con 0 la pelota desliza sin frenarse.</summary>
+        public float Friction { get; }
+
+        public SurfaceParameters(float restitution, float friction)
+        {
+            if (restitution < 0f || restitution > 1f)
+                throw new ArgumentOutOfRangeException(nameof(restitution), "Debe estar entre 0 y 1.");
+
+            if (friction < 0f)
+                throw new ArgumentOutOfRangeException(nameof(friction), "No puede ser negativa.");
+
+            Restitution = restitution;
+            Friction = friction;
+        }
+    }
+}

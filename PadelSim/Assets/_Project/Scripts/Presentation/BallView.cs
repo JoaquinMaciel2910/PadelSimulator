@@ -41,7 +41,7 @@ namespace PadelSim.Presentation
 
                 // Por ahora la única superficie es el piso, un plano sin límites en y = 0.
                 _currentState = BallBounce.AgainstPlane(
-                    _currentState, _ball, Vector3.zero, Vector3.up, BallBounce.GroundRestitution);
+                    _currentState, _ball, Vector3.zero, Vector3.up, SurfaceParameters.Ground);
             }
         }
 

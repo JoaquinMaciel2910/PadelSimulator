@@ -7,6 +7,10 @@ namespace PadelSim.Simulation
     /// </summary>
     public sealed class BallParameters
     {
+        // Depende de cómo se reparte la masa: 0,4 en una esfera maciza y 0,67 en una cáscara fina.
+        // 0,55 es el valor habitual para una pelota de tenis.
+        private const float InertiaFactor = 0.55f;
+
         /// <summary>
         /// Pelota de referencia: masa y radio en el punto medio de la norma FIP.
         /// El Cd es el de una pelota de tenis nueva; falta calibrarlo para pádel.
@@ -25,6 +29,9 @@ namespace PadelSim.Simulation
 
         /// <summary>Área que la pelota enfrenta al aire, en m².</summary>
         public float CrossSectionArea => MathF.PI * Radius * Radius;
+
+        /// <summary>Momento de inercia, en kg·m²: cuánto cuesta cambiar el giro.</summary>
+        public float MomentOfInertia => InertiaFactor * Mass * Radius * Radius;
 
         public BallParameters(float mass, float radius, float dragCoefficient)
         {
