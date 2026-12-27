@@ -14,6 +14,12 @@ namespace PadelSim.Simulation
         /// </summary>
         public static readonly SurfaceParameters Ground = new SurfaceParameters(restitution: 0.77f, friction: 0.6f);
 
+        /// <summary>
+        /// Cristal. Usa la restitución de la prueba FIP, que se hace sobre una superficie dura.
+        /// La fricción es provisoria, menor que la del piso: falta calibrarla.
+        /// </summary>
+        public static readonly SurfaceParameters Glass = new SurfaceParameters(restitution: 0.77f, friction: 0.3f);
+
         /// <summary>Fracción de la velocidad normal que conserva la pelota, entre 0 y 1.</summary>
         public float Restitution { get; }
 

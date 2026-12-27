@@ -25,7 +25,17 @@ namespace PadelSim.Simulation
             if (penetration < 0f)
                 return state;
 
+            BallState bounced = Bounce(state, ball, normal, surface);
             Vector3 position = state.Position + penetration * normal;
+
+            return new BallState(position, bounced.Velocity, bounced.AngularVelocity);
+        }
+
+        /// <summary>
+        /// Calcula la velocidad y el giro después de un choque. No mueve la pelota.
+        /// </summary>
+        public static BallState Bounce(BallState state, BallParameters ball, Vector3 normal, SurfaceParameters surface)
+        {
             Vector3 reflectedVelocity = Reflect(state.Velocity, normal, surface.Restitution);
 
             // Impulso = masa · cambio de velocidad. Cuanto más fuerte es el choque, más puede agarrar la superficie.
@@ -39,7 +49,7 @@ namespace PadelSim.Simulation
             Vector3 angularVelocity =
                 state.AngularVelocity + Vector3.Cross(centerToContact, frictionImpulse) / ball.MomentOfInertia;
 
-            return new BallState(position, velocity, angularVelocity);
+            return new BallState(state.Position, velocity, angularVelocity);
         }
 
         /// <summary>
