@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PadelSim.Gameplay
 {
     /// <summary>
-    /// Valores de la carga, el alcance y la fuerza de un golpe. Se editan desde el Inspector.
+    /// Valores de la carga, el alcance, la fuerza y la puntería de un golpe. Se editan desde el Inspector.
     /// </summary>
     [Serializable]
     public class SwingParameters
@@ -26,19 +26,25 @@ namespace PadelSim.Gameplay
         [SerializeField, Range(1f, 4f), Tooltip("Altura máxima a la que le puede pegar, en metros.")]
         private float _maxHitHeight = 2.8f;
 
-        [Header("Tiro sin carga")]
-        [SerializeField, Range(1f, 50f), Tooltip("Velocidad, en m/s.")]
+        [Header("Fuerza")]
+        [SerializeField, Range(1f, 50f), Tooltip("Velocidad sin carga, en m/s.")]
         private float _softSpeed = 11f;
 
-        [SerializeField, Range(0f, 60f), Tooltip("Inclinación hacia arriba, en grados.")]
-        private float _softAngle = 32f;
-
-        [Header("Tiro con carga completa")]
-        [SerializeField, Range(1f, 50f), Tooltip("Velocidad, en m/s.")]
+        [SerializeField, Range(1f, 50f), Tooltip("Velocidad con carga completa, en m/s.")]
         private float _hardSpeed = 26f;
 
-        [SerializeField, Range(0f, 60f), Tooltip("Inclinación hacia arriba, en grados.")]
-        private float _hardAngle = 4f;
+        [Header("Puntería: distancias en metros")]
+        [SerializeField, Range(1f, 9.5f), Tooltip("De la red al destino con el stick hacia atrás.")]
+        private float _shortDepth = 3f;
+
+        [SerializeField, Range(1f, 9.5f), Tooltip("De la red al destino con el stick centrado.")]
+        private float _centerDepth = 7f;
+
+        [SerializeField, Range(1f, 9.5f), Tooltip("De la red al destino con el stick hacia adelante.")]
+        private float _longDepth = 9f;
+
+        [SerializeField, Range(0f, 4.8f), Tooltip("Del centro al destino con el stick a un costado.")]
+        private float _sideDistance = 3.8f;
 
         public float FullChargeTime => _fullChargeTime;
 
@@ -52,10 +58,14 @@ namespace PadelSim.Gameplay
 
         public float SoftSpeed => _softSpeed;
 
-        public float SoftAngle => _softAngle;
-
         public float HardSpeed => _hardSpeed;
 
-        public float HardAngle => _hardAngle;
+        public float ShortDepth => _shortDepth;
+
+        public float CenterDepth => _centerDepth;
+
+        public float LongDepth => _longDepth;
+
+        public float SideDistance => _sideDistance;
     }
 }

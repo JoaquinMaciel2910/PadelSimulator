@@ -31,6 +31,8 @@ namespace PadelSim.Presentation
 
         public BallState State => _currentState;
 
+        public BallParameters Parameters => _ball;
+
         public bool IsInPlay => _isLaunched;
 
         private void Start()

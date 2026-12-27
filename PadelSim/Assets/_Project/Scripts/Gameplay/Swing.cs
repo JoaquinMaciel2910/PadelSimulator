@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PadelSim.Gameplay
 {
     /// <summary>
-    /// Decide qué pasa al soltar un golpe y con qué velocidad sale la pelota.
+    /// Decide qué pasa al soltar un golpe: si le pega, con qué fuerza y hacia dónde.
     /// </summary>
     public static class Swing
     {
@@ -27,20 +27,26 @@ namespace PadelSim.Gameplay
             return isApproaching ? SwingResult.TooEarly : SwingResult.TooLate;
         }
 
-        /// <summary>
-        /// Velocidad con la que sale la pelota, derecho hacia el otro lado. Los tiros suaves salen más altos.
-        /// Provisorio: en el paso 5c se calculará a partir del lugar al que se apunta.
-        /// </summary>
-        /// <param name="strength">Fuerza del golpe, de 0 a 1.</param>
+        /// <summary>Rapidez con la que sale la pelota, en m/s, según la fuerza cargada.</summary>
+        public static float GetSpeed(float strength, SwingParameters swing)
+        {
+            return Mathf.Lerp(swing.SoftSpeed, swing.HardSpeed, strength);
+        }
+
+        /// <summary>Punto del piso, en el campo rival, al que apunta el jugador.</summary>
+        /// <param name="aim">Dirección elegida: X a lo ancho de la cancha e Y a lo largo. Su largo va de 0 a 1.</param>
         /// <param name="side">Mitad de la cancha desde la que pega.</param>
         /// <param name="swing">Valores del golpe.</param>
-        public static Vector3 GetShotVelocity(float strength, CourtSide side, SwingParameters swing)
+        public static Vector3 GetTarget(Vector2 aim, CourtSide side, SwingParameters swing)
         {
-            float speed = Mathf.Lerp(swing.SoftSpeed, swing.HardSpeed, strength);
-            float angle = Mathf.Lerp(swing.SoftAngle, swing.HardAngle, strength) * Mathf.Deg2Rad;
             float forward = side == CourtSide.Near ? 1f : -1f;
 
-            return new Vector3(0f, Mathf.Sin(angle), Mathf.Cos(angle) * forward) * speed;
+            // Positivo es alejarse de la propia mitad: un tiro más profundo.
+            float depthAim = aim.y * forward;
+            float extremeDepth = depthAim >= 0f ? swing.LongDepth : swing.ShortDepth;
+            float depth = Mathf.Lerp(swing.CenterDepth, extremeDepth, Mathf.Abs(depthAim));
+
+            return new Vector3(aim.x * swing.SideDistance, 0f, depth * forward);
         }
     }
 }

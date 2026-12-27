@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PadelSim.Presentation
 {
     /// <summary>
-    /// Muestra un jugador en la escena. El movimiento lo calcula PlayerMotor y el golpe, Swing.
+    /// Muestra un jugador en la escena. El movimiento lo calcula PlayerMotor y el golpe, Swing y ShotSolver.
     /// </summary>
     public class PlayerView : MonoBehaviour
     {
@@ -26,6 +26,9 @@ namespace PadelSim.Presentation
         public float Overcharge => _charge.GetOvercharge(_swing);
 
         public SwingResult LastResult { get; private set; }
+
+        /// <summary>Punto del piso al que apuntó en el último golpe que conectó.</summary>
+        public Vector3 LastTarget { get; private set; }
 
         private void Start()
         {
@@ -55,17 +58,22 @@ namespace PadelSim.Presentation
             float strength = Strength;
             _charge = _charge.Step(intent.IsCharging, Time.fixedDeltaTime, out bool wasReleased);
             if (wasReleased)
-                ReleaseSwing(strength);
+                ReleaseSwing(strength, intent.Move);
         }
 
-        private void ReleaseSwing(float strength)
+        private void ReleaseSwing(float strength, Vector2 aim)
         {
             if (!_ball.IsInPlay)
                 return;
 
             LastResult = Swing.Evaluate(_currentState.Position, _ball.State, _swing);
-            if (LastResult == SwingResult.Hit)
-                _ball.Strike(Swing.GetShotVelocity(strength, _side, _swing), Vector3.zero);
+            if (LastResult != SwingResult.Hit)
+                return;
+
+            LastTarget = Swing.GetTarget(aim, _side, _swing);
+            float speed = Swing.GetSpeed(strength, _swing);
+            Vector3 velocity = ShotSolver.Solve(_ball.State.Position, LastTarget, speed, _ball.Parameters);
+            _ball.Strike(velocity, Vector3.zero);
         }
 
         private void Update()

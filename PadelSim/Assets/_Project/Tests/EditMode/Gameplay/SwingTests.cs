@@ -63,33 +63,26 @@ namespace PadelSim.Gameplay.Tests
             Assert.That(Swing.Evaluate(PlayerPosition, ball, Parameters), Is.Not.EqualTo(SwingResult.Hit));
         }
 
-        [TestCase(CourtSide.Near, 1f)]
-        [TestCase(CourtSide.Far, -1f)]
-        public void GetShotVelocity_WithMoreStrength_IsFasterTowardTheOtherSide(CourtSide side, float forward)
+        [Test]
+        public void GetSpeed_GrowsWithStrength()
         {
-            Vector3 soft = Swing.GetShotVelocity(0.2f, side, Parameters);
-            Vector3 hard = Swing.GetShotVelocity(1f, side, Parameters);
-
-            Assert.That(hard.magnitude, Is.GreaterThan(soft.magnitude));
-            Assert.That(soft.z * forward, Is.GreaterThan(0f));
-            Assert.That(hard.z * forward, Is.GreaterThan(0f));
+            Assert.That(Swing.GetSpeed(0f, Parameters), Is.EqualTo(Parameters.SoftSpeed).Within(Tolerance));
+            Assert.That(Swing.GetSpeed(1f, Parameters), Is.EqualTo(Parameters.HardSpeed).Within(Tolerance));
         }
 
-        // Con cualquier fuerza, un golpe desde el fondo a 1 m de altura tiene que pasar la red.
-        [TestCase(0f)]
-        [TestCase(0.25f)]
-        [TestCase(0.5f)]
-        [TestCase(0.75f)]
-        [TestCase(1f)]
-        public void GetShotVelocity_FromTheBackOfTheCourt_ClearsTheNet(float strength)
+        // El destino siempre está del otro lado. Para la mitad lejana, "adelante" es hacia Z negativo.
+        [TestCase(CourtSide.Near, 0f, 0f, 0f, 7f)]
+        [TestCase(CourtSide.Near, 0f, 1f, 0f, 9f)]
+        [TestCase(CourtSide.Near, 0f, -1f, 0f, 3f)]
+        [TestCase(CourtSide.Near, -1f, 0f, -3.8f, 7f)]
+        [TestCase(CourtSide.Near, 1f, 0f, 3.8f, 7f)]
+        [TestCase(CourtSide.Far, 0f, -1f, 0f, -9f)]
+        [TestCase(CourtSide.Far, 0f, 1f, 0f, -3f)]
+        public void GetTarget_FollowsTheStick(CourtSide side, float aimX, float aimY, float targetX, float targetZ)
         {
-            BallState ball = CreateBall(
-                new Vector3(0f, 1f, -7f), Swing.GetShotVelocity(strength, CourtSide.Near, Parameters));
+            Vector3 target = Swing.GetTarget(new Vector2(aimX, aimY), side, Parameters);
 
-            for (int i = 0; i < 400 && ball.Position.z < 1f; i++)
-                ball = CourtSimulator.Step(ball, BallParameters.Standard, CourtLayout.Panels, 1f / 200f);
-
-            Assert.That(ball.Position.z, Is.GreaterThanOrEqualTo(1f));
+            Assert.That(Vector3.Distance(target, new Vector3(targetX, 0f, targetZ)), Is.LessThan(Tolerance));
         }
 
         private static BallState CreateBall(Vector3 position, Vector3 velocity)
