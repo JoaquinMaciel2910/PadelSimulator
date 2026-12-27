@@ -57,7 +57,7 @@ namespace PadelSim.Simulation
             return AirFactor(ball) * LiftCoefficient(spinRatio) * speed * speed * cross.normalized;
         }
 
-        // Ajuste provisorio de pelotas de tenis: crece con el giro y nunca supera 0,5. Falta calibrarlo para pádel.
+        // Ajuste de pelotas de tenis, validado a ojo para pádel: crece con el giro y nunca supera 0,5.
         private static float LiftCoefficient(float spinRatio)
         {
             return spinRatio / (2f * spinRatio + 1f);

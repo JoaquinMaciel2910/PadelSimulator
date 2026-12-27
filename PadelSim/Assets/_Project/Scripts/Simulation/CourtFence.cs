@@ -11,7 +11,7 @@ namespace PadelSim.Simulation
         // Cada cuánto se repite el dibujo de la reja: el reglamento pide agujeros de 5 a 7,08 cm de diagonal.
         private const float CellSize = 0.06f;
 
-        // Cuánto se inclina la normal, como máximo, en cada eje: 0,2 son unos 11 grados. Falta calibrarlo.
+        // Cuánto se inclina la normal, como máximo, en cada eje: 0,2 son unos 11 grados. Validado a ojo.
         private const float MaxTilt = 0.2f;
 
         public CourtFence(Vector3 center, Vector3 normal, float width, float height, SurfaceParameters surface)

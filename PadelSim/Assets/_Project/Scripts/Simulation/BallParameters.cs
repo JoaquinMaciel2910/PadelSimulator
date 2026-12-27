@@ -13,7 +13,7 @@ namespace PadelSim.Simulation
 
         /// <summary>
         /// Pelota de referencia: masa y radio en el punto medio de la norma FIP.
-        /// El Cd es el de una pelota de tenis nueva; falta calibrarlo para pádel.
+        /// El Cd es el de una pelota de tenis nueva, validado a ojo para pádel en el laboratorio.
         /// </summary>
         public static readonly BallParameters Standard =
             new BallParameters(mass: 0.0577f, radius: 0.0328f, dragCoefficient: 0.55f);

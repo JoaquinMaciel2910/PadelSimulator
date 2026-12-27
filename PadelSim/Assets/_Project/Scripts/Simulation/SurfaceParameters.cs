@@ -10,23 +10,23 @@ namespace PadelSim.Simulation
         /// <summary>
         /// Piso de la cancha. La restitución está ajustada para que, con la resistencia del aire incluida,
         /// una caída de 2,54 m suba cerca de 1,40 m, el punto medio de la norma FIP.
-        /// La fricción es provisoria: falta calibrarla.
+        /// La fricción está validada a ojo en el laboratorio, no medida.
         /// </summary>
         public static readonly SurfaceParameters Ground = new SurfaceParameters(restitution: 0.77f, friction: 0.6f);
 
         /// <summary>
         /// Cristal. Usa la restitución de la prueba FIP, que se hace sobre una superficie dura.
-        /// La fricción es provisoria, menor que la del piso: falta calibrarla.
+        /// La fricción, menor que la del piso, está validada a ojo en el laboratorio, no medida.
         /// </summary>
         public static readonly SurfaceParameters Glass = new SurfaceParameters(restitution: 0.77f, friction: 0.3f);
 
         /// <summary>
-        /// Red. Es blanda y absorbe casi todo el golpe. Los dos valores son provisorios: falta calibrarlos.
+        /// Red. Es blanda y absorbe casi todo el golpe. Valores validados a ojo, no medidos.
         /// </summary>
         public static readonly SurfaceParameters Net = new SurfaceParameters(restitution: 0.1f, friction: 0.3f);
 
         /// <summary>
-        /// Reja. Devuelve la pelota más apagada que el cristal. Los dos valores son provisorios: falta calibrarlos.
+        /// Reja. Devuelve la pelota más apagada que el cristal. Valores validados a ojo, no medidos.
         /// </summary>
         public static readonly SurfaceParameters Fence = new SurfaceParameters(restitution: 0.5f, friction: 0.4f);
 
