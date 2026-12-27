@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PadelSim.Presentation
 {
     /// <summary>
-    /// Muestra en la escena una pelota lanzada al iniciar. El vuelo lo calcula BallSimulator.
+    /// Muestra en la escena una pelota lanzada al iniciar. El vuelo lo calcula BallSimulator y el rebote, BallBounce.
     /// </summary>
     public class BallView : MonoBehaviour
     {
@@ -22,7 +22,6 @@ namespace PadelSim.Presentation
         private BallParameters _ball;
         private BallState _previousState;
         private BallState _currentState;
-        private bool _hasLanded;
 
         private void Start()
         {
@@ -36,12 +35,13 @@ namespace PadelSim.Presentation
             _previousState = _currentState;
 
             float deltaTime = Time.fixedDeltaTime / SubstepsPerFixedUpdate;
-            for (int i = 0; i < SubstepsPerFixedUpdate && !_hasLanded; i++)
+            for (int i = 0; i < SubstepsPerFixedUpdate; i++)
             {
                 _currentState = BallSimulator.Step(_currentState, _ball, deltaTime);
 
-                // Provisorio: hasta implementar el rebote, la pelota se detiene al tocar el piso (y = 0).
-                _hasLanded = _currentState.Position.y <= _ball.Radius;
+                // Por ahora la única superficie es el piso, un plano sin límites en y = 0.
+                _currentState = BallBounce.AgainstPlane(
+                    _currentState, _ball, Vector3.zero, Vector3.up, BallBounce.GroundRestitution);
             }
         }
 
