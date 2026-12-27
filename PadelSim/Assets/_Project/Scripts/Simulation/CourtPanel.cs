@@ -5,7 +5,7 @@ namespace PadelSim.Simulation
     /// <summary>
     /// Rectángulo plano contra el que puede rebotar la pelota, desde cualquiera de sus dos caras.
     /// </summary>
-    public sealed class CourtPanel
+    public class CourtPanel
     {
         private readonly Vector3 _widthAxis;
 
@@ -66,16 +66,23 @@ namespace PadelSim.Simulation
 
             // Fracción del recorrido en la que la distancia al panel es igual al radio.
             float fraction = Mathf.Clamp01((startDistance - ballRadius) / (startDistance - endDistance));
-            Vector3 offset = Vector3.Lerp(from, to, fraction) - Center;
-
-            // Simplificación: el borde es un corte recto y se compara con el centro de la pelota.
-            bool isInside = Mathf.Abs(Vector3.Dot(offset, _widthAxis)) <= Width / 2f
-                && Mathf.Abs(Vector3.Dot(offset, HeightAxis)) <= Height / 2f;
-            if (!isInside)
+            if (!IsWithinEdges(Vector3.Lerp(from, to, fraction)))
                 return false;
 
             contact = new PanelContact(this, fraction, facingNormal);
             return true;
+        }
+
+        /// <summary>
+        /// Indica si un punto queda frente al panel, sin pasarse de sus bordes.
+        /// Simplificación: el borde es un corte recto y se compara con el centro de la pelota.
+        /// </summary>
+        protected virtual bool IsWithinEdges(Vector3 point)
+        {
+            Vector3 offset = point - Center;
+
+            return Mathf.Abs(Vector3.Dot(offset, _widthAxis)) <= Width / 2f
+                && Mathf.Abs(Vector3.Dot(offset, HeightAxis)) <= Height / 2f;
         }
 
         /// <summary>Apoya el centro de la pelota a un radio de distancia, del lado que indica la normal.</summary>

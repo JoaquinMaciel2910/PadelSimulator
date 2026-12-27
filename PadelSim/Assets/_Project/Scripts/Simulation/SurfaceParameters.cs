@@ -20,6 +20,11 @@ namespace PadelSim.Simulation
         /// </summary>
         public static readonly SurfaceParameters Glass = new SurfaceParameters(restitution: 0.77f, friction: 0.3f);
 
+        /// <summary>
+        /// Red. Es blanda y absorbe casi todo el golpe. Los dos valores son provisorios: falta calibrarlos.
+        /// </summary>
+        public static readonly SurfaceParameters Net = new SurfaceParameters(restitution: 0.1f, friction: 0.3f);
+
         /// <summary>Fracción de la velocidad normal que conserva la pelota, entre 0 y 1.</summary>
         public float Restitution { get; }
 

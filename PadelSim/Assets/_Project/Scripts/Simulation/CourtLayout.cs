@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PadelSim.Simulation
 {
     /// <summary>
-    /// Superficies de la cancha, armadas a partir de CourtDimensions. Todavía faltan la red y las rejas.
+    /// Superficies de la cancha, armadas a partir de CourtDimensions. Todavía faltan las rejas.
     /// </summary>
     public static class CourtLayout
     {
@@ -15,7 +15,7 @@ namespace PadelSim.Simulation
 
         private static List<CourtPanel> CreatePanels()
         {
-            var panels = new List<CourtPanel> { CreateFloor() };
+            var panels = new List<CourtPanel> { CreateFloor(), new CourtNet() };
 
             // Cada mitad de la cancha es el espejo de la otra.
             foreach (float zSide in new[] { -1f, 1f })

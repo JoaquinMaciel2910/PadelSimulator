@@ -11,15 +11,23 @@ namespace PadelSim.Presentation
     {
         private const float PanelThickness = 0.012f;
         private const float LineThickness = 0.002f;
+        private const float NetBandHeight = 0.05f;
+        private const int NetSegmentCount = 20;
 
         [SerializeField] private Material _floorMaterial;
         [SerializeField] private Material _glassMaterial;
         [SerializeField] private Material _lineMaterial;
+        [SerializeField] private Material _netMaterial;
 
         private void Awake()
         {
             foreach (CourtPanel panel in CourtLayout.Panels)
-                CreatePanel(panel);
+            {
+                if (panel is CourtNet)
+                    CreateNet();
+                else
+                    CreatePanel(panel);
+            }
 
             CreateLines();
         }
@@ -34,6 +42,25 @@ namespace PadelSim.Presentation
             var size = new Vector3(panel.Width, panel.Height, PanelThickness);
 
             CreateBox(isGlass ? "Glass" : "Floor", position, rotation, size, isGlass ? _glassMaterial : _floorMaterial);
+        }
+
+        // La red se arma con tramos angostos, cada uno con su altura, y una banda blanca arriba.
+        private void CreateNet()
+        {
+            const float segmentWidth = CourtDimensions.Width / NetSegmentCount;
+
+            for (int i = 0; i < NetSegmentCount; i++)
+            {
+                float x = -CourtDimensions.HalfWidth + (i + 0.5f) * segmentWidth;
+                float meshHeight = CourtDimensions.NetHeightAt(x) - NetBandHeight;
+
+                CreateBox(
+                    "Net", new Vector3(x, meshHeight / 2f, 0f), Quaternion.identity,
+                    new Vector3(segmentWidth, meshHeight, PanelThickness), _netMaterial);
+                CreateBox(
+                    "Net Band", new Vector3(x, meshHeight + NetBandHeight / 2f, 0f), Quaternion.identity,
+                    new Vector3(segmentWidth, NetBandHeight, PanelThickness), _lineMaterial);
+            }
         }
 
         private void CreateLines()
